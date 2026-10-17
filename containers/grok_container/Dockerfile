@@ -2,7 +2,7 @@
 FROM registry.access.redhat.com/ubi9/ubi AS dev-base
 
 ARG GIT_SHA
-ARG GO_VERSION=1.26.6
+ARG GO_VERSION=1.27.2
 ARG TARGETARCH=arm64
 
 ENV VERSION=$GIT_SHA \
@@ -11,7 +11,7 @@ ENV VERSION=$GIT_SHA \
 
 # System packages (cached layer)
 RUN dnf -y install --setopt=install_weak_deps=False \
-        git tar gzip unzip openssh-server jq ca-certificates sudo \
+        git tar gzip unzip openssh-server jq ca-certificates sudo make \
     && dnf -y update \
     && dnf clean all \
     && rm -rf /var/cache/dnf
