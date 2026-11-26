@@ -2,7 +2,7 @@
 FROM registry.access.redhat.com/ubi9/ubi AS dev-base
 
 ARG GIT_SHA
-ARG GO_VERSION=1.27.2
+ARG GO_VERSION=1.27.4
 ARG TARGETARCH=arm64
 
 ENV VERSION=$GIT_SHA \

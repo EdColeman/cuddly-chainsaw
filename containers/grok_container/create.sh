@@ -10,10 +10,19 @@ IMAGE_NAME="grok-dev-image-1"
 SHORT_SHA="$(git rev-parse --short HEAD)"
 
 echo ">>> Removing previous ${IMAGE_NAME} images (if any)..."
-# Remove all tags of this image (ignore errors if none exist)
-container image ls --format '{{.Repository}}:{{.Tag}}' 2>/dev/null \
-  | grep "^${IMAGE_NAME}:" \
-  | xargs -r container image rm -f 2>/dev/null || true
+echo "Images before cleanup:"
+container image list | grep -E "${IMAGE_NAME}|NAME" || true
+
+refs=$(container image list -q 2>/dev/null | grep -E "^${IMAGE_NAME}(:|$)" || true)
+
+if [ -n "$refs" ]; then
+  echo "$refs" | xargs container image delete --force
+else
+  echo "No images matching ${IMAGE_NAME} found — continuing."
+fi
+
+echo "Images after cleanup:"
+container image list | grep -E "${IMAGE_NAME}|NAME" || true
 
 echo ">>> Building ${IMAGE_NAME}:${SHORT_SHA} and ${IMAGE_NAME}:latest ..."
 container build \
