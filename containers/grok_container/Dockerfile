@@ -2,12 +2,12 @@
 FROM registry.access.redhat.com/ubi9/ubi AS dev-base
 
 ARG GIT_SHA
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 ARG TARGETARCH=arm64
 
 ENV VERSION=$GIT_SHA \
     GOPATH=/go \
-    PATH="/root/.local/bin:/usr/local/go/bin:/go/bin:/usr/local/sam/dist:$PATH"
+    PATH="/root/.local/bin:/usr/local/go/bin:/go/bin:$PATH"
 
 # System packages (cached layer)
 RUN dnf -y install --setopt=install_weak_deps=False \
@@ -20,13 +20,6 @@ RUN dnf -y install --setopt=install_weak_deps=False \
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh \
     && ln -sf /root/.local/bin/uv /usr/local/bin/uv \
     && uv python install 3.14
-
-# AWS SAM CLI (arm64)
-RUN curl -LO "https://github.com/aws/aws-sam-cli/releases/latest/download/aws-sam-cli-linux-${TARGETARCH}.zip" \
-    && mkdir -p /usr/local/sam \
-    && unzip aws-sam-cli-linux-${TARGETARCH}.zip -d /usr/local/sam \
-    && /usr/local/sam/install \
-    && rm -f aws-sam-cli-linux-${TARGETARCH}.zip
 
 # Go
 RUN curl -LO "https://go.dev/dl/go${GO_VERSION}.linux-${TARGETARCH}.tar.gz" \
